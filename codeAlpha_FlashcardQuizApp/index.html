@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcard Quiz App</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef3ff;
+            margin: 0;
+            padding: 25px;
+            text-align: center;
+            color: #25304a;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px #00000012;
+        }
+
+        h1 {
+            color: #3857c8;
+        }
+
+        .card {
+            background: #e9edff;
+            padding: 35px 20px;
+            margin: 25px 0;
+            border-radius: 15px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #question {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        #answer {
+            font-size: 18px;
+            margin-top: 20px;
+            color: #3857c8;
+        }
+
+        button {
+            padding: 11px 17px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            background: #3857c8;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #243c9b;
+        }
+
+        .delete {
+            background: #d94b4b;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 8px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        .form-area {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Flashcard Quiz App</h1>
+    <p>Learn something new every day!</p>
+
+    <div class="card">
+        <p id="question">Loading question...</p>
+        <p id="answer" hidden></p>
+    </div>
+
+    <p id="counter"></p>
+
+    <button onclick="showAnswer()">Show Answer</button>
+    <br>
+
+    <button onclick="previousCard()">Previous</button>
+    <button onclick="nextCard()">Next</button>
+
+    <div class="form-area">
+
+        <h2>Add or Edit Flashcard</h2>
+
+        <input type="text" id="questionInput"
+            placeholder="Enter your question">
+
+        <input type="text" id="answerInput"
+            placeholder="Enter your answer">
+
+        <br>
+
+        <button onclick="saveCard()">Save Flashcard</button>
+        <button onclick="deleteCard()" class="delete">
+            Delete Current Card
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+let cards = JSON.parse(
+    localStorage.getItem("flashcards")
+) || [
+    {
+        question: "What is HTML?",
+        answer: "HTML is used to create the structure of web pages."
+    },
+    {
+        question: "What is CSS?",
+        answer: "CSS is used to style web pages."
+    },
+    {
+        question: "What is JavaScript?",
+        answer: "JavaScript makes web pages interactive."
+    }
+];
+
+let currentIndex = 0;
+
+function displayCard() {
+
+    const question = document.getElementById("question");
+    const answer = document.getElementById("answer");
+
+    if (cards.length === 0) {
+        question.textContent = "No flashcards available.";
+        answer.hidden = true;
+        document.getElementById("counter").textContent = "0 cards";
+        return;
+    }
+
+    question.textContent = cards[currentIndex].question;
+    answer.textContent = cards[currentIndex].answer;
+    answer.hidden = true;
+
+    document.getElementById("counter").textContent =
+        "Card " + (currentIndex + 1) + " of " + cards.length;
+}
+
+function showAnswer() {
+    if (cards.length === 0) return;
+    document.getElementById("answer").hidden = false;
+}
+
+function nextCard() {
+    if (cards.length === 0) return;
+
+    currentIndex = (currentIndex + 1) % cards.length;
+    displayCard();
+}
+
+function previousCard() {
+    if (cards.length === 0) return;
+
+    currentIndex =
+        (currentIndex - 1 + cards.length) % cards.length;
+
+    displayCard();
+}
+
+function saveCard() {
+
+    const q = document.getElementById("questionInput").value.trim();
+    const a = document.getElementById("answerInput").value.trim();
+
+    if (!q || !a) {
+        alert("Please enter both question and answer.");
+        return;
+    }
+
+    if (currentIndex < cards.length &&
+        document.getElementById("questionInput").dataset.editing === "true") {
+
+        cards[currentIndex] = {
+            question: q,
+            answer: a
+        };
+
+    } else {
+
+        cards.push({
+            question: q,
+            answer: a
+        });
+
+        currentIndex = cards.length - 1;
+    }
+
+    document.getElementById("questionInput").value = "";
+    document.getElementById("answerInput").value = "";
+    document.getElementById("questionInput").dataset.editing = "false";
+
+    saveData();
+    displayCard();
+
+    alert("Flashcard saved successfully!");
+}
+
+function editCard() {
+
+    if (cards.length === 0) return;
+
+    document.getElementById("questionInput").value =
+        cards[currentIndex].question;
+
+    document.getElementById("answerInput").value =
+        cards[currentIndex].answer;
+
+    document.getElementById("questionInput").dataset.editing = "true";
+}
+
+function deleteCard() {
+
+    if (cards.length === 0) return;
+
+    if (!confirm("Delete this flashcard?")) return;
+
+    cards.splice(currentIndex, 1);
+
+    if (currentIndex >= cards.length) {
+        currentIndex = Math.max(0, cards.length - 1);
+    }
+
+    saveData();
+    displayCard();
+}
+
+function saveData() {
+    localStorage.setItem("flashcards", JSON.stringify(cards));
+}
+
+displayCard();
+
+</script>
+
+</body>
+</html>
+
+
+
+<button onclick="editCard()">Edit Current Card</button>
